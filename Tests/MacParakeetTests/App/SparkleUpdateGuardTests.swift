@@ -37,6 +37,11 @@ final class SparkleUpdateGuardTests: XCTestCase {
         XCTAssertFalse(SparkleUpdateGuard.isDevBuildVersion("10.20.30"))
     }
 
+    func testForkBuildAlwaysBlocksOfficialUpdates() {
+        let updateGuard = SparkleUpdateGuard(isMeetingRecordingActive: { false })
+        XCTAssertEqual(updateGuard.currentBlockReason(), .forkBuild)
+    }
+
     // MARK: - blockReason
 
     func testBlockReasonBlocksDevBuildBeforeMeetingState() {

@@ -27,6 +27,8 @@ import Sparkle
 @MainActor
 final class SparkleUpdateGuard: NSObject {
     enum BlockReason: Equatable {
+        /// This fork has no update feed. An official update would replace its patches.
+        case forkBuild
         case devBuild(version: String?)
         case meetingRecordingActive
     }
@@ -61,19 +63,14 @@ final class SparkleUpdateGuard: NSObject {
         return nil
     }
 
-    private func currentBlockReason() -> BlockReason? {
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        if Self.isDevBuildVersion(appVersion) {
-            return .devBuild(version: appVersion)
-        }
-        if isMeetingRecordingActive() {
-            return .meetingRecordingActive
-        }
-        return nil
+    func currentBlockReason() -> BlockReason? {
+        .forkBuild
     }
 
     private static func error(for reason: BlockReason) -> NSError {
         let message: String = switch reason {
+        case .forkBuild:
+            "This is a personal fork build. Official updates are turned off because they would remove its changes."
         case .devBuild(let version):
             "Dev builds skip update checks (version: \(version ?? "<missing>"))."
         case .meetingRecordingActive:
@@ -109,6 +106,7 @@ private extension SparkleUpdateGuard.BlockReason {
     var errorCode: Int {
         switch self {
         case .devBuild: return 1
+        case .forkBuild: return 3
         case .meetingRecordingActive: return 2
         }
     }
