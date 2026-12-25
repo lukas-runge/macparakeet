@@ -8,6 +8,17 @@ final class AppPathsTests: XCTestCase {
         XCTAssertTrue(AppPaths.appSupportDir.hasSuffix("MacParakeet"))
     }
 
+    func testTestProcessNeverResolvesRealAppSupportDir() {
+        let real = AppPaths.resolvedAppSupportDir(
+            environment: [:],
+            bundleIdentifier: "com.macparakeet.MacParakeet"
+        )
+        XCTAssertNotEqual(AppPaths.appSupportDir, real)
+        XCTAssertFalse(AppPaths.dictationsDir.hasPrefix(real + "/"))
+        XCTAssertFalse(AppPaths.databasePath.hasPrefix(real + "/"))
+        XCTAssertFalse(AppPaths.defaultMeetingRecordingsDir(environment: [:]).hasPrefix(real + "/"))
+    }
+
     func testDatabasePathIsInsideAppSupport() {
         XCTAssertTrue(AppPaths.databasePath.hasPrefix(AppPaths.appSupportDir))
         XCTAssertTrue(AppPaths.databasePath.hasSuffix("macparakeet.db"))

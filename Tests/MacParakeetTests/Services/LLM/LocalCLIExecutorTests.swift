@@ -213,7 +213,11 @@ final class LocalCLIExecutorTests: XCTestCase {
         )
 
         let workingDirectory = try LocalCLIExecutor.executionWorkingDirectory()
-        XCTAssertEqual(output, workingDirectory.path)
+        // The shell may report `/private/var` for a temporary `/var` path.
+        XCTAssertEqual(
+            URL(fileURLWithPath: output).resolvingSymlinksInPath().path,
+            workingDirectory.resolvingSymlinksInPath().path
+        )
     }
 
     func testSuccessfulExecutionPreservesStdoutWhitespace() async throws {

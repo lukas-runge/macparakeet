@@ -47,6 +47,7 @@ final class SettingsViewModelTests: XCTestCase {
     var entitlements: EntitlementsService!
     var youtubeDownloadsTestDir: URL!
     var meetingRecordingsTestDir: URL!
+    var dictationsTestDir: URL!
 
     func testDictationURLControlRequiresSeparateOptInAndPersists() {
         XCTAssertFalse(viewModel.dictationURLControlEnabled)
@@ -100,12 +101,19 @@ final class SettingsViewModelTests: XCTestCase {
             .appendingPathComponent("mp-meetings-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: meetingRecordingsTestDir, withIntermediateDirectories: true)
 
+        dictationsTestDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mp-dictations-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dictationsTestDir, withIntermediateDirectories: true)
+
         // Use a unique suite name for isolated UserDefaults per test
         testDefaultsSuiteName = makeIsolatedDefaultsSuite("com.macparakeet.tests.")
         testDefaults = UserDefaults(suiteName: testDefaultsSuiteName)!
 
         viewModel = SettingsViewModel(
             defaults: testDefaults,
+            dictationsDirPath: { [dictationsTestDir] in
+                dictationsTestDir?.path ?? AppPaths.dictationsDir
+            },
             youtubeDownloadsDirPath: { [youtubeDownloadsTestDir] in
                 youtubeDownloadsTestDir?.path ?? AppPaths.youtubeDownloadsDir
             },
@@ -126,6 +134,9 @@ final class SettingsViewModelTests: XCTestCase {
 
         if let youtubeDownloadsTestDir {
             try? FileManager.default.removeItem(at: youtubeDownloadsTestDir)
+        }
+        if let dictationsTestDir {
+            try? FileManager.default.removeItem(at: dictationsTestDir)
         }
         if let meetingRecordingsTestDir {
             try? FileManager.default.removeItem(at: meetingRecordingsTestDir)
@@ -2024,6 +2035,27 @@ final class SettingsViewModelTests: XCTestCase {
 
         XCTAssertTrue(mockRepo.deleteAllCalled)
         XCTAssertEqual(viewModel.dictationCount, 0, "Count should be 0 after clearing")
+    }
+
+    func testClearAllDictationsRemovesAudioOnlyFromInjectedDirectory() throws {
+        let injected = dictationsTestDir.appendingPathComponent("injected.wav")
+        try Data("audio".utf8).write(to: injected)
+        let defaultDir = URL(fileURLWithPath: AppPaths.dictationsDir, isDirectory: true)
+        try FileManager.default.createDirectory(at: defaultDir, withIntermediateDirectories: true)
+        let outside = defaultDir.appendingPathComponent("outside-\(UUID().uuidString).wav")
+        try Data("audio".utf8).write(to: outside)
+        defer { try? FileManager.default.removeItem(at: outside) }
+
+        viewModel.configure(
+            permissionService: mockPermissions,
+            dictationRepo: mockRepo,
+            entitlementsService: entitlements,
+            checkoutURL: nil
+        )
+        viewModel.clearAllDictations()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: injected.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: outside.path))
     }
 
     func testClearAllDictationsRefreshesStats() {

@@ -22,8 +22,27 @@ public enum AppPaths {
 
     /// Application Support directory
     public static var appSupportDir: String {
-        resolvedAppSupportDir(environment: ProcessInfo.processInfo.environment)
+        isolatedAppSupportDir(environment: ProcessInfo.processInfo.environment)
     }
+
+    /// Resolves the app support root, except that a test process without an explicit
+    /// override gets a throwaway root instead of the user's real data.
+    private static func isolatedAppSupportDir(environment: [String: String]) -> String {
+        if isRunningTests, !hasDebugAppStateDirOverride(environment: environment) {
+            return testAppSupportDir
+        }
+        return resolvedAppSupportDir(environment: environment)
+    }
+
+    /// XCTest is only loaded inside a test process, never in the shipped app or CLI.
+    private static let isRunningTests = NSClassFromString("XCTestCase") != nil
+
+    /// Throwaway root for test processes. Tests exercise destructive flows such as
+    /// "Clear All Dictations" and must never reach the user's real recordings.
+    private static let testAppSupportDir = FileManager.default.temporaryDirectory
+        .appendingPathComponent("macparakeet-tests-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+        .appendingPathComponent("MacParakeet", isDirectory: true)
+        .path
 
     static func resolvedAppSupportDir(
         environment: [String: String],
@@ -62,7 +81,7 @@ public enum AppPaths {
     }
 
     static func defaultMeetingRecordingsDir(environment: [String: String]) -> String {
-        "\(resolvedAppSupportDir(environment: environment))/meeting-recordings"
+        "\(isolatedAppSupportDir(environment: environment))/meeting-recordings"
     }
 
     /// Audio/artifact storage directory for meeting recordings.
