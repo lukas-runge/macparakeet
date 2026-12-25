@@ -7,6 +7,7 @@ This branch follows [moona3k/macparakeet](https://github.com/moona3k/macparakeet
 - Raycast's Hyper Key no longer triggers or blocks dictation ([#1360](https://github.com/moona3k/macparakeet/issues/1360)).
 - Tests no longer touch real app data ([#1372](https://github.com/moona3k/macparakeet/issues/1372)).
 - Parakeet Ultra is available as a model ([#1345](https://github.com/moona3k/macparakeet/issues/1345)).
+- Parakeet writes "C++" and "Disney+" instead of `C<unk>` and `Disney<unk>`.
 - Official updates are turned off because they would replace these changes.
 
 ## Update from upstream

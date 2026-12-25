@@ -676,7 +676,8 @@ public actor STTRuntime: STTRuntimeProtocol {
                     // dictation case, so leaving it ungated lets it race a
                     // concurrent background transcription and SIGBUS on macOS 14.
                     let result = try await inferenceGate.withExclusiveAccess {
-                        try await manager.transcribe(paddedSamples, decoderState: &decoderState)
+                        ParakeetUnknownTokenRepair.repair(
+                            try await manager.transcribe(paddedSamples, decoderState: &decoderState))
                     }
                     try Task.checkCancellation()
                     let boostedResult = try await applyCustomVocabularyBoostingIfAvailable(
@@ -732,7 +733,8 @@ public actor STTRuntime: STTRuntimeProtocol {
             // hardware mutex so unsupported or preprocessing-only work does not
             // delay interactive inference.
             let result = try await inferenceGate.withExclusiveAccess {
-                try await manager.transcribe(audioURL, decoderState: &decoderState)
+                ParakeetUnknownTokenRepair.repair(
+                    try await manager.transcribe(audioURL, decoderState: &decoderState))
             }
             try Task.checkCancellation()
             let boostedResult = try await applyCustomVocabularyBoostingIfAvailable(
@@ -1248,7 +1250,8 @@ public actor STTRuntime: STTRuntimeProtocol {
             var decoderState = TdtDecoderState.make(decoderLayers: decoderLayers)
             try Task.checkCancellation()
             let result = try await inferenceGate.withExclusiveAccess {
-                try await manager.transcribe(samples, decoderState: &decoderState)
+                ParakeetUnknownTokenRepair.repair(
+                    try await manager.transcribe(samples, decoderState: &decoderState))
             }
             return STTResult(
                 text: result.text,
