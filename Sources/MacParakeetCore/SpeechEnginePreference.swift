@@ -475,6 +475,9 @@ public enum WhisperModelVariant: String, CaseIterable, Codable, Sendable {
 /// — see ``usesUnifiedEngine``.
 public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     case v3
+    /// Moondream's post-trained v3 (`parakeet-ultra`): same architecture, languages,
+    /// and TDT runtime as ``v3`` with different weights and an int8 encoder.
+    case ultra
     case v2
     /// Optional Oruk adaptation, loaded explicitly from its own pinned Core ML archive.
     case orukeet
@@ -490,6 +493,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     public var displayName: String {
         switch self {
         case .v3: "Multilingual"
+        case .ultra: "Multilingual (Ultra)"
         case .v2: "English only"
         case .unified: "English (Unified)"
         case .orukeet: "Orukeet (preview)"
@@ -500,6 +504,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     public var modelName: String {
         switch self {
         case .v3: "Parakeet TDT 0.6B v3"
+        case .ultra: "Parakeet Ultra 0.6B"
         case .v2: "Parakeet TDT 0.6B v2"
         case .unified: "Parakeet Unified 0.6B"
         case .orukeet: "Orukeet"
@@ -511,6 +516,8 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
         switch self {
         case .v3:
             "Fast local default for English and supported European languages. Includes word timestamps."
+        case .ultra:
+            "Moondream's post-trained v3 for the same 25 languages, tuned for higher accuracy. Includes word timestamps."
         case .v2:
             "English-only option for stable meetings and exports. Includes word timestamps."
         case .unified:
@@ -527,6 +534,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     public var approximateDownloadSize: String {
         switch self {
         case .v3, .v2: "~465 MB"
+        case .ultra: "~630 MB"
         case .unified: "~565 MB"
         case .orukeet: "445 MiB"
         }
@@ -543,6 +551,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     public var alternative: ParakeetModelVariant {
         switch self {
         case .v3: .v2
+        case .ultra: .v3
         case .v2: .v3
         case .unified: .v2
         case .orukeet: .v3

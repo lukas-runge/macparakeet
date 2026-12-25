@@ -285,6 +285,9 @@ final class SpeechEnginePreferenceTests: XCTestCase {
         XCTAssertEqual(ParakeetModelVariant.v2.asrModelVersion, .v2)
         XCTAssertEqual(ParakeetModelVariant(asrModelVersion: .v2), .v2)
         XCTAssertEqual(ParakeetModelVariant(asrModelVersion: .v3), .v3)
+        XCTAssertEqual(ParakeetModelVariant.ultra.asrModelVersion, .ultra)
+        XCTAssertEqual(ParakeetModelVariant(asrModelVersion: .ultra), .ultra)
+        XCTAssertFalse(ParakeetModelVariant.ultra.isEnglishOnly)
         // Specialized CJK builds collapse to the multilingual default rather
         // than crashing an exhaustive switch.
         XCTAssertEqual(ParakeetModelVariant(asrModelVersion: .tdtJa), .v3)

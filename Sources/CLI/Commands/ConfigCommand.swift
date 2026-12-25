@@ -36,8 +36,9 @@ struct ConfigCommand: ParsableCommand {
                                     (Clean processing; off keeps
                                     Portuguese/German um)
           speech-engine             parakeet|nemotron|whisper|cohere default: parakeet
-          parakeet-model            v3|v2|unified|orukeet                   default: v3
-                                    (v3=supported languages, v2=English
+          parakeet-model            v3|ultra|v2|unified|orukeet             default: v3
+                                    (v3=supported languages, ultra=higher-
+                                    accuracy v3, v2=English
                                     timestamps, unified=readable English timestamps,
                                     orukeet=multilingual preview)
           nemotron-model            multilingual-1120ms|            default: multilingual-1120ms
@@ -121,9 +122,9 @@ struct ConfigCommand: ParsableCommand {
         ),
         CLIConfigKeySpec(
             key: "parakeet-model",
-            valueSyntax: "v3|v2|unified|orukeet",
-            allowedValues: ["v3", "v2", "unified", "orukeet"],
-            summary: "Default Parakeet build: v3 supported languages, v2 English timestamps, Unified readable English timestamps, or orukeet (multilingual preview)."
+            valueSyntax: "v3|ultra|v2|unified|orukeet",
+            allowedValues: ["v3", "ultra", "v2", "unified", "orukeet"],
+            summary: "Default Parakeet build: v3 supported languages, ultra higher-accuracy v3, v2 English timestamps, Unified readable English timestamps, or orukeet (multilingual preview)."
         ),
         CLIConfigKeySpec(
             key: "nemotron-model",
@@ -668,6 +669,8 @@ struct ConfigCommand: ParsableCommand {
         switch raw {
         case "v3", "multilingual", "multi":
             return .v3
+        case "ultra":
+            return .ultra
         case "v2", "english", "english-only", "en":
             return .v2
         case "unified", "english-unified", "unified-offline":
@@ -675,7 +678,7 @@ struct ConfigCommand: ParsableCommand {
         case "orukeet":
             return .orukeet
         default:
-            throw ValidationError("Invalid value for parakeet-model: '\(value)'. Use v3 (multilingual), v2 (English-only), unified (English-only with punctuation/capitalization), or orukeet (multilingual preview).")
+            throw ValidationError("Invalid value for parakeet-model: '\(value)'. Use v3 (multilingual), ultra (higher-accuracy multilingual), v2 (English-only), unified (English-only with punctuation/capitalization), or orukeet (multilingual preview).")
         }
     }
 

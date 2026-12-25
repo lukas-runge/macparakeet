@@ -2660,7 +2660,7 @@ struct SettingsView: View {
         [GridItem(.adaptive(minimum: 260), spacing: DesignSystem.Spacing.md, alignment: .top)]
     }
 
-    /// Parakeet build picker (multilingual `v3`, English-only `v2`, and the
+    /// Parakeet build picker (multilingual `v3` and `ultra`, English-only `v2`, and the
     /// English-only Unified build, plus the optional Orukeet preview). Only shown when Parakeet is the active
     /// engine — symmetric to the Whisper Language card. English-only builds fix
     /// the v3 auto-detect mis-firing English as another language (issues #311,
@@ -2678,6 +2678,8 @@ struct SettingsView: View {
             ) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spacing.xs) {
                     parakeetModelOptionRow(.v3)
+                    Divider()
+                    parakeetModelOptionRow(.ultra)
                     Divider()
                     parakeetModelOptionRow(.v2)
                     Divider()

@@ -136,7 +136,7 @@ extension ModelsCommand {
 
         @Argument(
             help:
-                "Model identifier from `models list`, e.g. parakeet-v2, parakeet-v3, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-large-v3-v20240930-turbo-632MB."
+                "Model identifier from `models list`, e.g. parakeet-v2, parakeet-v3, parakeet-ultra, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-large-v3-v20240930-turbo-632MB."
         )
         var variant: String
 
@@ -292,7 +292,7 @@ extension ModelsCommand {
 
         @Argument(
             help:
-                "Model identifier from `models list`, e.g. parakeet-v2, parakeet-v3, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-large-v3-v20240930-turbo-632MB."
+                "Model identifier from `models list`, e.g. parakeet-v2, parakeet-v3, parakeet-ultra, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-large-v3-v20240930-turbo-632MB."
         )
         var id: String
 
@@ -595,7 +595,7 @@ func resolveWhisperDownloadModel(_ variant: String) throws -> String {
     }
     guard normalizedInput.lowercased().hasPrefix("whisper-") else {
         throw ValidationError(
-            "Unsupported model identifier '\(variant)'. Use a parakeet-v2, parakeet-v3, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-* id from `models list`."
+            "Unsupported model identifier '\(variant)'. Use a parakeet-v2, parakeet-v3, parakeet-ultra, parakeet-unified, parakeet-orukeet, nemotron-multilingual-1120ms, nemotron-english-1120ms, cohere-transcribe, or whisper-* id from `models list`."
         )
     }
     guard let whisperVariant = WhisperModelVariant.normalize(normalizedInput) else {
@@ -1127,6 +1127,8 @@ private func parseParakeetSelectionVariant(_ lowered: String) -> ParakeetModelVa
     switch suffix {
     case "v3", "multilingual", "multi":
         return .v3
+    case "ultra":
+        return .ultra
     case "v2", "english", "english-only", "en":
         return .v2
     case "unified", "english-unified", "unified-offline":
