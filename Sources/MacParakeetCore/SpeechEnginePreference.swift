@@ -478,6 +478,8 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
     /// Moondream's post-trained v3 (`parakeet-ultra`): same architecture, languages,
     /// and TDT runtime as ``v3`` with different weights and an int8 encoder.
     case ultra
+    /// FluidVoice's further-trained Ultra, loaded from its own pinned Core ML repository.
+    case fluidSpeechPro = "fluid-speech-pro"
     case v2
     /// Optional Oruk adaptation, loaded explicitly from its own pinned Core ML archive.
     case orukeet
@@ -494,6 +496,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
         switch self {
         case .v3: "Multilingual"
         case .ultra: "Multilingual (Ultra)"
+        case .fluidSpeechPro: "Multilingual (Pro)"
         case .v2: "English only"
         case .unified: "English (Unified)"
         case .orukeet: "Orukeet (preview)"
@@ -505,6 +508,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
         switch self {
         case .v3: "Parakeet TDT 0.6B v3"
         case .ultra: "Parakeet Ultra 0.6B"
+        case .fluidSpeechPro: "Fluid Speech Pro"
         case .v2: "Parakeet TDT 0.6B v2"
         case .unified: "Parakeet Unified 0.6B"
         case .orukeet: "Orukeet"
@@ -518,6 +522,8 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
             "Fast local default for English and supported European languages. Includes word timestamps."
         case .ultra:
             "Moondream's post-trained v3 for the same 25 languages, tuned for higher accuracy. Includes word timestamps."
+        case .fluidSpeechPro:
+            "Fluid Speech Pro by FluidVoice, built on Ultra for the same 25 languages. Includes word timestamps. Licensed CC BY 4.0."
         case .v2:
             "English-only option for stable meetings and exports. Includes word timestamps."
         case .unified:
@@ -535,6 +541,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
         switch self {
         case .v3, .v2: "~465 MB"
         case .ultra: "~630 MB"
+        case .fluidSpeechPro: "~650 MB"
         case .unified: "~565 MB"
         case .orukeet: "445 MiB"
         }
@@ -552,6 +559,7 @@ public enum ParakeetModelVariant: String, CaseIterable, Codable, Sendable {
         switch self {
         case .v3: .v2
         case .ultra: .v3
+        case .fluidSpeechPro: .ultra
         case .v2: .v3
         case .unified: .v2
         case .orukeet: .v3

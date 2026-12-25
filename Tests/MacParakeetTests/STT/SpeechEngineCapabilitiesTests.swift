@@ -39,6 +39,7 @@ final class SpeechEngineCapabilitiesTests: XCTestCase {
             .parakeet(.v2),
             .parakeet(.v3),
             .parakeet(.ultra),
+            .parakeet(.fluidSpeechPro),
         ]))
     }
 

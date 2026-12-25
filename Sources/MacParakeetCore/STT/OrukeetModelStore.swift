@@ -239,7 +239,9 @@ public enum OrukeetModelStore {
         }
     }
 
-    static func load(from directory: URL) throws -> AsrModels {
+    static func load(
+        from directory: URL, joint: String = "JointDecisionv3", version: AsrModelVersion = .v3
+    ) throws -> AsrModels {
         let vocabulary = try vocabulary(in: directory)
         func component(_ name: String, _ units: MLComputeUnits) throws -> MLModel {
             let configuration = MLModelConfiguration()
@@ -254,8 +256,8 @@ public enum OrukeetModelStore {
             encoder: component("Encoder", ParakeetTDTASRConfig.encoderComputeUnits() ?? .cpuAndNeuralEngine),
             preprocessor: component("Preprocessor", .cpuOnly),
             decoder: component("Decoder", .cpuAndNeuralEngine),
-            joint: component("JointDecisionv3", .cpuAndNeuralEngine),
-            configuration: configuration, vocabulary: vocabulary, version: .v3)
+            joint: component(joint, .cpuAndNeuralEngine),
+            configuration: configuration, vocabulary: vocabulary, version: version)
     }
 
     private static func vocabulary(in directory: URL) throws -> [Int: String] {
@@ -272,7 +274,7 @@ public enum OrukeetModelStore {
         return result
     }
 
-    private static func checksum(of file: URL) throws -> String {
+    static func checksum(of file: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
         var hasher = SHA256()

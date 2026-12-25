@@ -18,6 +18,13 @@ final class ModelLifecycleCommandTests: XCTestCase {
         XCTAssertEqual(TranscribeCommand.resolveParakeetModelVariant(.ultra, storedVariant: .v3), .ultra)
     }
 
+    func testFluidSpeechProSelectorsResolveToFluidSpeechPro() throws {
+        XCTAssertEqual(parakeetDownloadVariant(from: "parakeet-fluid-speech-pro"), .fluidSpeechPro)
+        XCTAssertEqual(try ConfigCommand.parseParakeetModelVariant("fluid-speech-pro"), .fluidSpeechPro)
+        XCTAssertEqual(
+            TranscribeCommand.resolveParakeetModelVariant(.fluidSpeechPro, storedVariant: .v3), .fluidSpeechPro)
+    }
+
     func testValidatedAttemptsRejectsZero() {
         XCTAssertThrowsError(try validatedAttempts(0)) { error in
             XCTAssertTrue(error is ValidationError)
@@ -140,7 +147,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
             isCohereModelDownloaded: { false }
         )
 
-        XCTAssertEqual(models.count, 9)
+        XCTAssertEqual(models.count, 10)
         XCTAssertEqual(
             models[0],
             SelectableSpeechModel(
@@ -168,6 +175,18 @@ final class ModelLifecycleCommandTests: XCTestCase {
         XCTAssertEqual(
             models[2],
             SelectableSpeechModel(
+                id: "parakeet-fluid-speech-pro",
+                name: "Fluid Speech Pro (Multilingual (Pro))",
+                engine: "parakeet",
+                variant: "fluid-speech-pro",
+                size: "~650 MB",
+                installed: false,
+                selected: false,
+                language: nil
+            ))
+        XCTAssertEqual(
+            models[3],
+            SelectableSpeechModel(
                 id: "parakeet-v2",
                 name: "Parakeet TDT 0.6B v2 (English only)",
                 engine: "parakeet",
@@ -178,7 +197,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: "en"
             ))
         XCTAssertEqual(
-            models[3],
+            models[4],
             SelectableSpeechModel(
                 id: "parakeet-orukeet",
                 name: "Orukeet (preview)",
@@ -190,7 +209,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: nil
             ))
         XCTAssertEqual(
-            models[4],
+            models[5],
             SelectableSpeechModel(
                 id: "parakeet-unified",
                 name: "Parakeet Unified 0.6B (English (Unified))",
@@ -202,7 +221,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: "en"
             ))
         XCTAssertEqual(
-            models[5],
+            models[6],
             SelectableSpeechModel(
                 id: "nemotron-multilingual-1120ms",
                 name: "Nemotron 3.5 ASR Streaming 0.6B (Multilingual Beta)",
@@ -214,7 +233,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: "auto"
             ))
         XCTAssertEqual(
-            models[6],
+            models[7],
             SelectableSpeechModel(
                 id: "nemotron-english-1120ms",
                 name: "Nemotron Speech Streaming EN 0.6B (English Beta)",
@@ -226,7 +245,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: "en"
             ))
         XCTAssertEqual(
-            models[7],
+            models[8],
             SelectableSpeechModel(
                 id: "cohere-transcribe",
                 name: "Cohere Transcribe",
@@ -238,7 +257,7 @@ final class ModelLifecycleCommandTests: XCTestCase {
                 language: "en"
             ))
         XCTAssertEqual(
-            models[8],
+            models[9],
             SelectableSpeechModel(
                 id: "whisper-large-v3-v20240930-turbo-632MB",
                 name: "Whisper Large v3 Turbo",

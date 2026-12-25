@@ -247,6 +247,10 @@ declared license, and included license filenames in the generated manifest.
 - Bundling status: Not bundled in the app; downloaded from Hugging Face at setup time by the developer-gated Local MLX setup flow, verified against MacParakeet's SHA-256 manifest, and run locally afterward
 - Used for: Default model for the developer-gated in-process Local MLX provider
 
+## Fluid Speech Pro optional model weights
+
+Fluid Speech Pro by FluidVoice is an optional download from [FluidVoice-Labs/fluid-speech-pro-coreml](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml), built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. The model weights are licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). They are not bundled with this application.
+
 ## Orukeet optional model weights
 
 Orukeet is an optional download from [oruk/orukeet](https://huggingface.co/oruk/orukeet), an Oruk adaptation of NVIDIA Parakeet v3. The model weights are licensed under [Creative Commons Attribution-ShareAlike 4.0](https://huggingface.co/oruk/orukeet/blob/main/LICENSE). They are not bundled with this application.

@@ -6527,6 +6527,7 @@ private struct EngineOptionCard: View {
             switch parakeetVariant {
             case .v3: "Fast local default • word timestamps"
             case .ultra: "Higher-accuracy v3 • word timestamps"
+            case .fluidSpeechPro: "Further-trained Ultra • word timestamps"
             case .v2: "English stability • word timestamps"
             case .unified: "Readable English • word timestamps"
             case .orukeet: "Orukeet preview • 25 languages"

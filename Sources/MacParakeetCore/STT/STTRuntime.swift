@@ -1553,6 +1553,8 @@ public actor STTRuntime: STTRuntimeProtocol {
         }
         try? FileManager.default.removeItem(at: AppPaths.resolvedFluidAudioModelsDir(environment: environment)
             .appendingPathComponent("orukeet-coreml-43142dd1", isDirectory: true))
+        try? FileManager.default.removeItem(at: AppPaths.resolvedFluidAudioModelsDir(environment: environment)
+            .appendingPathComponent(FluidSpeechProModelStore.directoryName, isDirectory: true))
         ModelHub.clearAllCaches()
     }
 
@@ -1738,6 +1740,8 @@ public actor STTRuntime: STTRuntimeProtocol {
                 try await ParakeetUnifiedEngine.downloadModel(onProgress: onProgress)
             } else if variant == .orukeet {
                 try await OrukeetModelStore.download(onProgress: onProgress)
+            } else if variant == .fluidSpeechPro {
+                try await FluidSpeechProModelStore.download(onProgress: onProgress)
             } else if let targetVersion = variant.asrModelVersion {
                 try await downloadParakeetModels(version: targetVersion, onProgress: onProgress)
             }
@@ -2357,16 +2361,20 @@ public actor STTRuntime: STTRuntimeProtocol {
 
         let generation = nextInitializationGeneration()
         let version = modelVersion
-        let isOrukeet = currentParakeetVariant == .orukeet
+        let variant = currentParakeetVariant
         let task = Task {
             var interactiveManager: AsrManager?
             var backgroundManager: AsrManager?
             let progressHandler = Self.makeDownloadProgressHandler(onProgress)
 
             let downloadedModels: AsrModels
-            if isOrukeet {
+            if variant == .orukeet {
                 downloadedModels = try await OrukeetModelStore.prepare { fraction in
                     onProgress?("Preparing Orukeet: \(Int(fraction * 100))%")
+                }
+            } else if variant == .fluidSpeechPro {
+                downloadedModels = try await FluidSpeechProModelStore.prepare { fraction in
+                    onProgress?("Preparing Fluid Speech Pro: \(Int(fraction * 100))%")
                 }
             } else {
                 downloadedModels = try await AsrModels.downloadAndLoad(
